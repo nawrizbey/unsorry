@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsorry: ask for what you need</title>
+<meta name="description" content="Unsorry helps students ask professors and teammates for what they need: extensions, accommodations, fair group work. It flags over-apologizing, over-sharing and vague asks, rewrites the message, and lets you rehearse the reply. Runs entirely in your browser.">
+<meta name="claude:search" content="Unsorry: a private self-advocacy coach for students. It checks an email to a professor for apology spirals, medical over-sharing, hedging and missing asks, rewrites it, and lets you rehearse pushback. Includes a kingdom mode.">
+<style>
+:root{--bg:#fffdf9;--card:#ffffff;--ink:#1c1a27;--mute:#5b5868;--line:#e7e2d9;--acc:#4f36e0;--acc-ink:#fff;--soft:#f4f1ea;--good:#046c4e;--goodbg:#d8f5e7;--bad:#b4172f;--badbg:#ffe4e8;--warn:#8a4a00;--warnbg:#fff0d6;
+--apo:#8a4a00;--apobg:#ffeccc;--pri:#6b21a8;--pribg:#f1e4ff;--hed:#1d4ed8;--hedbg:#dfe9ff;--bla:#b4172f;--blabg:#ffe1e6;--dem:#9a3412;--dembg:#ffe6d5;--cas:#0f6b72;--casbg:#d6f4f5;
+--fs:17px;--ff:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--ls:0;--ws:0;--r:14px}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);line-height:1.55;letter-spacing:var(--ls);word-spacing:var(--ws)}
+body.readable{--ff:Verdana,"Atkinson Hyperlegible",Tahoma,sans-serif;--ls:.04em;--ws:.12em}
+body.contrast{--bg:#fff;--ink:#000;--mute:#222;--line:#000;--acc:#2a00b5;--soft:#fff}
+body.contrast .card,body.contrast textarea,body.contrast input,body.contrast select{border:2px solid #000}
+a{color:var(--acc)}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:.5rem 1rem;z-index:9}
+.skip:focus{left:8px;top:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem clamp(1rem,3vw,2rem);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:1.45rem;letter-spacing:-.02em;display:flex;align-items:baseline;gap:.05em;text-decoration:none;color:var(--ink)}
+.logo .un{color:var(--acc)}
+.logo .s{position:relative}
+.logo .s::after{content:"";position:absolute;left:-2px;right:-2px;top:55%;height:3px;background:var(--acc);border-radius:2px;transform:rotate(-4deg)}
+.tag{color:var(--mute);font-size:.86rem;margin-right:auto}
+.hbtn{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.4rem .8rem;font:inherit;font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
+.hbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ai-pill{font-size:.78rem;color:var(--mute);border:1px dashed var(--line);border-radius:999px;padding:.25rem .65rem;background:none;font-family:inherit;cursor:pointer}
+.ai-pill.on{color:var(--good);border-color:var(--good);border-style:solid}
+nav.tabs{position:sticky;top:57px;z-index:4;background:var(--bg);padding-bottom:.6rem!important;display:flex;gap:.4rem;padding:.9rem clamp(1rem,3vw,2rem) 0;max-width:1180px;margin:0 auto}
+nav.tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--mute);padding:.6rem 1.1rem;border-radius:999px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:1rem clamp(1rem,3vw,2rem) 3rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.2rem}
+h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0 .3rem;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:0 0 .6rem}
+h3{font-size:.95rem;margin:0 0 .3rem}
+.lede{color:var(--mute);margin:0 0 1rem;max-width:62ch}
+label{font-weight:700;font-size:.9rem;display:block;margin:.6rem 0 .3rem}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #cfc8bb;border-radius:10px;padding:.7rem .8rem}
+textarea{min-height:230px;resize:vertical;line-height:1.55}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:.65rem 1.05rem;border:1px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc)}
+.btn.small{padding:.35rem .7rem;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:.35rem .75rem;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scorebox{display:flex;gap:1rem;align-items:center}
+.ring{width:104px;height:104px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1.9rem}
+.ring .num small{display:block;font-size:.65rem;font-weight:700;color:var(--mute);text-align:center;margin-top:-.4rem}
+.band{font-weight:800;font-size:1.05rem}
+.band.b0{color:var(--bad)}.band.b1{color:var(--warn)}.band.b2{color:var(--good)}
+.marked{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:.9rem 1rem;margin-top:.8rem;line-height:1.9;min-height:3rem}
+mark{background:none;color:inherit;padding:.05em .15em;border-radius:4px;border-bottom:3px solid;cursor:help}
+mark.apology{background:var(--apobg);border-color:var(--apo)}
+mark.privacy{background:var(--pribg);border-color:var(--pri)}
+mark.hedge{background:var(--hedbg);border-color:var(--hed)}
+mark.blame{background:var(--blabg);border-color:var(--bla)}
+mark.demand{background:var(--dembg);border-color:var(--dem)}
+mark.casual{background:var(--casbg);border-color:var(--cas)}
+mark sup{font-size:.62rem;font-weight:800;margin-left:2px}
+.issues{list-style:none;margin:.8rem 0 0;padding:0;display:grid;gap:.55rem}
+.issue{border:1px solid var(--line);border-left:6px solid var(--mute);border-radius:10px;padding:.6rem .8rem;background:var(--card)}
+.issue.apology{border-left-color:var(--apo)}.issue.privacy{border-left-color:var(--pri)}.issue.hedge{border-left-color:var(--hed)}.issue.blame{border-left-color:var(--bla)}.issue.demand{border-left-color:var(--dem)}.issue.casual{border-left-color:var(--cas)}.issue.missing{border-left-color:var(--bad)}.issue.good{border-left-color:var(--good);background:var(--goodbg)}
+.issue .top{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.issue p{margin:.15rem 0 0;color:var(--mute);font-size:.9rem}
+.issue .pts{font-weight:800;font-size:.85rem;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.78rem;color:var(--mute);margin-top:.5rem}
+.legend span::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-right:.3em;vertical-align:-.1em;background:var(--c)}
+.out{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:1rem;line-height:1.65;margin-top:.6rem}
+.out .ph{background:var(--warnbg);color:var(--warn);font-weight:700;border-radius:4px;padding:0 .1em}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+.compare div{border-radius:10px;padding:.6rem .8rem;text-align:center;font-weight:800}
+.compare .before{background:var(--badbg);color:var(--bad)}
+.compare .after{background:var(--goodbg);color:var(--good)}
+.compare b{display:block;font-size:2rem}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
+@media (max-width:560px){.fields{grid-template-columns:1fr}}
+.note{font-size:.85rem;color:var(--mute)}
+.support{background:var(--pribg);border:1px solid var(--pri);border-radius:10px;padding:.7rem .9rem;margin-top:.8rem;font-size:.92rem}
+.private{display:inline-flex;gap:.4rem;align-items:center;font-size:.8rem;color:var(--good);background:var(--goodbg);border-radius:999px;padding:.25rem .7rem;font-weight:700}
+.bubble{background:var(--soft);border-radius:14px 14px 14px 4px;padding:.8rem 1rem;margin:.4rem 0;max-width:90%}
+.bubble.me{background:var(--hedbg);border-radius:14px 14px 4px 14px;margin-left:auto}
+.who{font-size:.75rem;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.model{border:1px dashed var(--good);background:var(--goodbg);border-radius:10px;padding:.6rem .8rem;margin-top:.5rem;font-size:.92rem}
+.hidden{display:none!important}
+.settings{position:absolute;right:clamp(1rem,3vw,2rem);top:64px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;width:280px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:6}
+.settings label{display:flex;gap:.5rem;align-items:center;font-weight:600;margin:.4rem 0}
+.settings input[type=checkbox]{width:auto}
+footer{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,3vw,2rem) 2rem;color:var(--mute);font-size:.85rem}
+.seal{display:none}
+.aibadge{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.04em;color:#fff;background:linear-gradient(135deg,#4f36e0,#b4236e);border-radius:6px;padding:.05rem .4rem;margin-right:.3rem;vertical-align:.1em}
+.ai-panel{border:1px solid #d9d2ff;background:linear-gradient(180deg,#f7f5ff,#fff);border-radius:12px;padding:.75rem .9rem;margin-top:.9rem}
+.ai-panel .top{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.gauge{position:relative;height:12px;border-radius:999px;margin:.7rem 0 .3rem;background:linear-gradient(90deg,#d6334f,#e8a33a 50%,#1f9d6b)}
+.gauge i{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.gl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mute)}
+.gl strong{color:var(--ink)}
+.issue.ai{border-left-color:#7c3aed;background:#faf8ff}
+mark.ai-mark{border-bottom-style:dashed;outline:1px dashed currentColor;outline-offset:1px}
+mark.ai-mark sup{color:#7c3aed}
+.aiinfo{width:min(420px,calc(100vw - 2rem))}
+.layers{padding-left:1.2rem;margin:.3rem 0;display:grid;gap:.5rem;font-size:.9rem}
+body.realm .ai-panel{background:#fffaf0;border-color:var(--line)}
+@media (prefers-reduced-motion:no-preference){.ring circle.v{transition:stroke-dashoffset .8s ease}.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}}
+body.calm *{transition:none!important;animation:none!important}
+/* Kingdom mode */
+body.realm{--bg:#f3e7cc;--card:#fbf3df;--ink:#2a1b0c;--mute:#5d4630;--line:#d9c39a;--acc:#7c1d1d;--soft:#efdfbd;--ff:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+body.realm header{background:#2a1b0c;color:#f3e7cc;border-color:#2a1b0c}
+body.realm .logo{color:#f3e7cc}
+body.realm .logo .un{color:#e3b54a}
+body.realm .logo .s::after{background:#e3b54a}
+body.realm .tag{color:#d9c39a}
+body.realm .hbtn{background:#3d2a16;color:#f3e7cc;border-color:#5d4630}
+body.realm .hbtn[aria-pressed="true"]{background:#e3b54a;color:#2a1b0c}
+body.realm .ai-pill{color:#d9c39a}
+body.realm .out{background:#fffaf0;border:1px solid var(--line);font-style:italic;position:relative}
+body.realm .seal{display:block;position:absolute;right:14px;bottom:-14px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b3302a,#6e1410);box-shadow:0 2px 6px rgba(0,0,0,.3);color:#f3c9a0;font:800 1.3rem/54px Georgia,serif;text-align:center;font-style:normal}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="logo" href="#" aria-label="Unsorry home"><span class="un">un</span><span class="s">sorry</span></a>
+  <span class="tag" data-k="Petition the throne without bending the knee.">Ask for what you need. Skip the apology spiral.</span>
+  <button class="ai-pill" id="aiPill" type="button" aria-expanded="false" aria-controls="aiInfo" title="How Unsorry's on-device AI works">AI: starting…</button>
+  <button class="hbtn" id="realmBtn" type="button" aria-pressed="false"><span aria-hidden="true">♛</span> Kingdom mode</button>
+  <button class="hbtn" id="setBtn" type="button" aria-expanded="false" aria-controls="settings"><span aria-hidden="true">Aa</span> Reading settings</button>
+  <button class="hbtn" id="speakBtn" type="button" aria-pressed="false"><span aria-hidden="true">🔊</span> Read aloud</button>
+</header>
+<div class="settings hidden" id="settings" role="dialog" aria-label="Reading settings">
+  <label><input type="checkbox" id="optReadable"> Readable font and spacing</label>
+  <label><input type="checkbox" id="optContrast"> High contrast</label>
+  <label><input type="checkbox" id="optCalm"> Reduce motion</label>
+  <label for="optSize" style="display:block">Text size</label>
+  <input type="range" id="optSize" min="15" max="24" step="1" value="17" aria-label="Text size">
+  <p class="note">Settings stay on this device.</p>
+</div>
+<div class="settings aiinfo hidden" id="aiInfo" role="dialog" aria-label="How Unsorry's AI works">
+  <h2 style="margin:0 0 .5rem">Three layers, zero servers</h2>
+  <ol class="layers">
+    <li><strong>Rules (always on).</strong> About 60 transparent patterns. Every point of the score is explained.</li>
+    <li><strong>Meaning model (in your browser).</strong> An open-source language model (MiniLM, 23 MB) reads each clause's meaning, so it catches what rules miss: "I feel awful even asking" is an apology with no "sorry" in it. It also reads tone and grades rehearsal answers. <span class="note" id="aiState"></span></li>
+    <li><strong>Gemini Nano (in desktop Chrome, optional).</strong> Rewrites in your own voice and plays the professor in rehearsal. The AI writes; the rules re-check it. <span class="note" id="nanoState"></span><br><button class="btn small" type="button" id="nanoBtn" style="margin-top:.4rem">Turn on Gemini Nano</button></li>
+  </ol>
+  <p class="note">Nothing you type is sent to any server. Only the model files are downloaded, once.</p>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Unsorry tools">
+  <button role="tab" id="t-check" aria-controls="p-check" aria-selected="true" data-k="Inspect a petition">1 · Check my message</button>
+  <button role="tab" id="t-build" aria-controls="p-build" aria-selected="false" tabindex="-1" data-k="Draft a petition">2 · Build my ask</button>
+  <button role="tab" id="t-rehearse" aria-controls="p-rehearse" aria-selected="false" tabindex="-1" data-k="Audience at court">3 · Rehearse the reply</button>
+</nav>
+
+<main id="main">
+<!-- CHECK -->
+<section id="p-check" role="tabpanel" aria-labelledby="t-check">
+  <h1 data-k="Read your petition the way the Lord of the Keep will.">See your message the way your professor will.</h1>
+  <p class="lede" data-k="Too many apologies, secrets you never had to share, and no clear request: the court notices all of it. Paste your petition and Unsorry shows you what to cut.">Too many apologies, medical details you never had to share, no clear request. Paste your draft and Unsorry shows what to cut, then rewrites it. <span class="private"><span aria-hidden="true">●</span> Nothing leaves your device</span></p>
+  <div class="grid">
+    <div class="card">
+      <div class="row" style="margin-top:0;justify-content:space-between">
+        <h2 style="margin:0">Your draft</h2>
+        <div class="chips" aria-label="Load an example">
+          <button class="chip" type="button" data-ex="extension">Example: extension</button>
+          <button class="chip" type="button" data-ex="accommodation">Example: accommodation</button>
+          <button class="chip" type="button" data-ex="group">Example: group project</button>
+          <button class="chip" type="button" data-ex="hidden">Example: no "sorry" in it</button>
+        </div>
+      </div>
+      <label for="draft" class="sr" style="position:absolute;left:-9999px">Your draft message</label>
+      <textarea id="draft" spellcheck="true" placeholder="Paste or type the email or message you're nervous about sending…"></textarea>
+      <div class="row">
+        <button class="btn" id="checkBtn" type="button">Check it</button>
+        <button class="btn ghost" id="rewriteBtn" type="button">Rewrite it for me</button>
+        <span class="note">Ctrl + Enter to check</span>
+      </div>
+      <div id="markedWrap" class="hidden">
+        <h3 style="margin-top:1rem">What a reader notices</h3>
+        <div class="marked" id="marked" aria-describedby="legend"></div>
+        <div class="legend" id="legend">
+          <span style="--c:var(--apo)">Apology</span><span style="--c:var(--pri)">Over-sharing</span><span style="--c:var(--hed)">Shrinking words</span><span style="--c:var(--bla)">Self-criticism</span><span style="--c:var(--dem)">Demanding</span><span style="--c:var(--cas)">Too casual</span>
+        </div>
+      </div>
+      <div id="supportBox" class="support hidden" role="note">It sounds like things might be really hard right now. You deserve support beyond this email. Your campus counseling service or a local crisis line can talk with you today.</div>
+    </div>
+    <div class="card" aria-live="polite" id="resultCard">
+      <div class="scorebox">
+        <div class="ring" aria-hidden="true">
+          <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--line)" stroke-width="10"/><circle class="v" id="ringV" cx="52" cy="52" r="44" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg>
+          <div class="num"><div><span id="scoreNum">–</span><small data-k="standing">ask score</small></div></div>
+        </div>
+        <div>
+          <div class="band" id="band">Paste a message to start</div>
+          <div class="note" id="summary">Unsorry checks 12 things readers react to, in about a millisecond.</div>
+        </div>
+      </div>
+      <div id="aiPanel" class="ai-panel hidden" aria-live="polite"></div>
+      <ul class="issues" id="issues"></ul>
+      <div id="fixAllRow" class="row hidden"><button class="btn small" id="fixAll" type="button">Fix the flagged words</button><button class="btn small ghost hidden" id="undoBtn" type="button">Undo</button></div>
+    </div>
+  </div>
+
+  <div class="card pop hidden" id="rewriteCard" style="margin-top:1.2rem">
+    <h2 data-k="Your petition, sealed">Your rewritten message</h2>
+    <div class="compare" aria-live="polite"><div class="before">Before<b id="cmpBefore">–</b></div><div class="after">After<b id="cmpAfter">–</b></div></div>
+    <p class="note" id="changed"></p>
+    <div class="grid" style="margin-top:.6rem">
+      <div>
+        <h3>Fill in the blanks</h3>
+        <div class="fields" id="blankFields"></div>
+        <label for="rwDisclose">How much to share about why</label>
+        <select id="rwDisclose"></select>
+      </div>
+      <div>
+        <div class="note">Subject: <strong id="rwSubject"></strong></div>
+        <div class="out" id="rwOut"><span class="seal" aria-hidden="true">U</span></div>
+        <div class="row">
+          <button class="btn small" type="button" data-copy="rw">Copy</button>
+          <button class="btn small ghost" type="button" data-mail="rw">Open in email</button>
+          <button class="btn small ghost" type="button" data-say="rw">Read it to me</button>
+          <button class="btn small ghost" type="button" id="toRehearse">Rehearse their reply →</button>
+        </div>
+        <div class="row"><button class="btn small ghost" type="button" id="voiceBtn"><span aria-hidden="true">✨</span> Rewrite in my own voice (on-device AI)</button></div>
+        <div id="voiceOut" class="ai-panel hidden" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD -->
+<section id="p-build" role="tabpanel" aria-labelledby="t-build" class="hidden">
+  <h1 data-k="Draft a petition from nothing.">Start from a blank page.</h1>
+  <p class="lede">Pick the situation, answer five questions, get a message that is short, specific and private by default.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>What do you need?</h2>
+      <div class="chips" id="sitChips" role="group" aria-label="Situation"></div>
+      <div class="fields" id="buildFields"></div>
+      <label for="bDisclose">How much to share about why</label>
+      <select id="bDisclose"></select>
+      <label for="bTone">Tone</label>
+      <select id="bTone"><option value="warm">Warm</option><option value="formal">Formal</option></select>
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">Your message</h2><span class="band b2" id="bScore"></span></div>
+      <div class="note">Subject: <strong id="bSubject"></strong></div>
+      <div class="out" id="bOut"><span class="seal" aria-hidden="true">U</span></div>
+      <div class="row">
+        <button class="btn small" type="button" data-copy="b">Copy</button>
+        <button class="btn small ghost" type="button" data-mail="b">Open in email</button>
+        <button class="btn small ghost" type="button" data-say="b">Read it to me</button>
+      </div>
+      <p class="note">Yellow parts are blanks for you to fill.</p>
+    </div>
+  </div>
+</section>
+
+<!-- REHEARSE -->
+<section id="p-rehearse" role="tabpanel" aria-labelledby="t-rehearse" class="hidden">
+  <h1 data-k="The Lord of the Keep will see you now.">They said no. Now what?</h1>
+  <p class="lede" data-k="Lords push back. Practise holding your ground with grace, three rounds at a time.">Most people freeze on the second reply, not the first email. Practise three common pushbacks and get feedback on each answer.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="chips" id="rhChips" role="group" aria-label="Scenario"></div>
+      <div id="chat" style="margin-top:.8rem" aria-live="polite"></div>
+      <label for="reply">Your reply</label>
+      <textarea id="reply" style="min-height:110px" placeholder="Type what you'd say back…"></textarea>
+      <div class="row">
+        <button class="btn" id="replyBtn" type="button">Send reply</button>
+        <button class="btn ghost hidden" id="micBtn" type="button" aria-pressed="false"><span aria-hidden="true">🎙</span> Say it</button>
+        <button class="btn ghost" id="restartBtn" type="button">Start over</button>
+      </div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h2>Feedback</h2>
+      <div id="rhFeedback"><p class="note">Answer the first line on the left. You'll get a score, what worked and a stronger version.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <p><strong>Private by design.</strong> Unsorry runs entirely in your browser: no account, no server, nothing you type is stored or sent. The score comes from transparent rules plus an open-source AI model that runs on your device (downloaded once, about 23 MB). In desktop Chrome, Gemini Nano can also run on-device. Unsorry is a writing coach, not legal or medical advice.</p>
+</footer>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let realm=false;
+
+/* ---------- RULES ---------- */
+const CATS={
+ apology:{label:'Apology spiral',k:'Too much kneeling',tip:"One 'sorry' is polite. More than that makes your request sound like a burden. Swap it for a thank-you."},
+ privacy:{label:'Over-sharing',k:'Secrets given away',tip:"You never have to name a diagnosis or give medical details. 'A health issue' or 'my accommodation letter' is enough. Your call."},
+ hedge:{label:'Shrinking words',k:'Wavering words',tip:"'Just', 'maybe', 'I was wondering' make a clear request sound optional. Cut them."},
+ blame:{label:'Self-criticism',k:'Self-condemnation',tip:"Calling yourself names doesn't earn sympathy. It makes the reader doubt your plan. State facts instead."},
+ demand:{label:'Demanding tone',k:'Commanding the throne',tip:"Orders put people on the defensive. 'Could we…' gets a better yes."},
+ casual:{label:'Too casual',k:'Tavern talk',tip:"'Hey', '!!' and text-speak read as texting. 'Hi Professor Lee' is safe with almost anyone."}
+};
+const R={
+ apology:[/\b(?:i'?m|i am)\s+(?:so\s+|really\s+|very\s+|terribly\s+|truly\s+|extremely\s+|super\s+)*sorry\b(?:\s+(?:to|for)\s+(?:bother|disturb|trouble|bug)(?:ing)?\s+you)?/gi,/\bsorry\b(?:\s+(?:to|for)\s+(?:bother|disturb|trouble|bug)(?:ing)?\s+you)?(?:\s+again)?/gi,/\b(?:i\s+)?apologi[sz]e\b(?:\s+for\s+the\s+inconvenience)?/gi,/\bmy apologies\b/gi,/\bi know (?:you'?re|you are) (?:very |really |so |extremely |super )?busy\b/gi,/\b(?:this|it) (?:is|might be|may be) (?:probably )?(?:a )?(?:stupid|dumb|silly) question\b/gi],
+ privacy:[/\b(?:adhd|autis(?:m|tic)|asperger'?s?|anxiety|depress(?:ion|ed)|bipolar|ocd|ptsd|panic attacks?|dyslexi[ac]|dyspraxia|dyscalculia|diagnos(?:is|ed)|medications?|my meds|antidepressants?|therapist|therapy|psychiatrist|(?:mental )?breakdown|chronic (?:illness|pain|fatigue)|migraines?|seizures?|epilepsy|surgery|hospitali[sz]ed|in (?:the )?hospital|eating disorder|insomnia|endometriosis|pregnan(?:t|cy)|miscarriage|suicid\w*|self[- ]harm|crohn'?s|diabetes|cancer|chemo(?:therapy)?)\b/gi],
+ hedge:[/\bif (?:it'?s|it is) not too much (?:trouble|to ask)\b/gi,/\bjust\b/gi,/\bmaybe\b/gi,/\bperhaps\b/gi,/\bpossibly\b/gi,/\bkind of\b/gi,/\bsort of\b/gi,/\bi was (?:just )?wondering(?:\s+(?:if|whether))?\b/gi,/\bif (?:at all )?possible\b/gi,/\bany chance\b/gi,/\bi(?:'m| am) not sure if\b/gi,/\bi (?:really )?hope\b/gi,/\ba (?:little )?bit\b/gi,/\ba little\b/gi,/\bi think\b/gi,/\bsomehow\b/gi],
+ blame:[/\b(?:i'?m|i am|i feel)\s+(?:so\s+|such\s+an?\s+|really\s+|completely\s+|totally\s+)?(?:stupid|useless|lazy|terrible|hopeless|an idiot|idiot|a failure|failure|a mess|the worst|pathetic|incompetent|irresponsible|dumb)\b/gi,/\b(?:it'?s|it is|this is)\s+(?:all\s+|totally\s+|completely\s+|entirely\s+)?my (?:own )?fault\b/gi,/\bi (?:completely |totally |really )?(?:messed|screwed) (?:up|everything up)\b/gi,/\bi (?:don'?t|do not) deserve\b/gi],
+ demand:[/\byou (?:need|have|must|got) to\b/gi,/\byou must\b/gi,/\bi demand\b/gi,/\bi expect you to\b/gi,/\basap\b/gi,/\bimmediately\b/gi,/\b(?:this|that|it)(?:'s| is) (?:ridiculous|unfair|unacceptable)\b/gi,/\b(?:idk |i don'?t know )?what(?:'s| is)? your problem(?: is)?\b/gi],
+ casual:[/^\s*(?:hey|yo|hiya|sup)\b/gim,/!{2,}/g,/\b(?:u|ur|pls|plz|thx|tmrw|idk|lol|omg)\b/gi,/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu]
+};
+const ASK=/\b(?:could|can|may|might|would) (?:i|we|you)\b|\bi (?:could|can) (?:possibly )?(?:get|have|hand|submit|take)\b|\b(?:ask|asking) (?:if|whether|for)\b|\bi(?:'d| would) like (?:to )?(?:request|ask|have)\b|\bi(?:'m| am) (?:writing to )?(?:request|ask)(?:ing)?\b|\bplease\b|\brequest(?:ing)?\b|\b(?:would|is) it (?:be )?possible\b|\?/i;
+const DATE=/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\btomorrow\b|\btonight\b|\bnext week\b|\bend of (?:the )?(?:day|week)\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}[\/.]\d{1,2}\b|\b\d+\s+(?:more\s+)?(?:days?|hours?|weeks?)\b/i;
+const COURSE=/\b[A-Z]{2,5}\s?-?\d{2,4}[A-Z]?\b/;
+const CRISIS=/\b(?:suicid\w*|kill myself|self[- ]harm|end my life|want to die)\b/i;
+const REASONS=/\b(?:because|since|due to|on top of that|as well as|plus)\b/gi;
+const PLAN=/\bi(?:'ve| have| will|'ll| can| plan to| already)\b/i;
+const THANKS=/\b(?:thank|thanks|appreciate|best|regards|sincerely)\b/i;
+
+function spans(text){
+  const out=[];
+  for(const [cat,list] of Object.entries(R)) for(const re of list){re.lastIndex=0;let m;while((m=re.exec(text))){if(!m[0].trim()){re.lastIndex++;continue}const s=m.index+(m[0].length-m[0].trimStart().length);out.push({s,e:m.index+m[0].length,cat,t:m[0].trim()})}}
+  out.sort((a,b)=>a.s-b.s||(b.e-b.s)-(a.e-a.s));
+  const res=[];let end=-1;for(const x of out){if(x.s>=end){res.push(x);end=x.e}}
+  return res;
+}
+function situation(t){
+  if(/accommodat|disability services|accessibility (?:office|services)|time and a half|testing cent(?:er|re)|note[- ]?taker|extra time (?:on|for|in) (?:the |my )?(?:exam|test|quiz|midterm|final)/i.test(t))return'accommodation';
+  if(/\bgroup\b|team ?mate|\bpartner\b|team member|groupmate|\bour project\b|\byour part\b|\byour slides\b/i.test(t))return'group';
+  if(/regrade|\bgrade\b|\bmarks?\b|\bmarked\b|\bpoints\b/i.test(t))return'grade';
+  if(/\bmissed\b|\babsent\b|couldn'?t (?:come|attend)|wasn'?t (?:in|at) (?:class|lecture)/i.test(t))return'missed';
+  if(/extension|extend|more time|extra time|\blater\b|\blate\b|deadline|hand (?:it )?in|\bsubmit/i.test(t))return'extension';
+  return'general';
+}
+function grade(n){return n>=80?2:n>=50?1:0}
+function analyze(text,opts={}){
+  const t=text.trim(),sp=spans(text),cnt={};for(const x of sp)cnt[x.cat]=(cnt[x.cat]||0)+1;
+  const issues=[];let score=100;const sit=situation(t);
+  const words=(t.match(/\b[\w'’-]+\b/g)||[]).length;
+  const add=(cls,title,tip,pts)=>{issues.push({cls,title,tip,pts});score-=pts};
+  if(!t){return{score:0,issues:[],spans:[],words:0,sit,empty:true}}
+  if(cnt.apology){const extra=Math.max(0,cnt.apology-1);const pts=Math.min(30,extra*8+(cnt.apology>0?2:0));add('apology',`${CATS.apology[realm?'k':'label']} ×${cnt.apology}`,CATS.apology.tip,pts)}
+  if(cnt.privacy)add('privacy',`${CATS.privacy[realm?'k':'label']} ×${cnt.privacy}`,CATS.privacy.tip,Math.min(20,8+(cnt.privacy-1)*4));
+  if(cnt.hedge)add('hedge',`${CATS.hedge[realm?'k':'label']} ×${cnt.hedge}`,CATS.hedge.tip,Math.min(18,cnt.hedge*3));
+  if(cnt.blame)add('blame',`${CATS.blame[realm?'k':'label']} ×${cnt.blame}`,CATS.blame.tip,Math.min(20,cnt.blame*8));
+  if(cnt.demand)add('demand',`${CATS.demand[realm?'k':'label']} ×${cnt.demand}`,CATS.demand.tip,Math.min(18,cnt.demand*6));
+  if(cnt.casual)add('casual',`${CATS.casual[realm?'k':'label']} ×${cnt.casual}`,CATS.casual.tip,Math.min(10,cnt.casual*3));
+  const hasAsk=ASK.test(t);
+  if(!hasAsk)add('missing','No clear ask','Say exactly what you want in one sentence, ideally as a question: "Could I have until Friday?"',20);
+  const needsDate=['extension','accommodation','group','missed'].includes(sit)&&!opts.reply;
+  if(needsDate&&!DATE.test(t))add('missing','No specific date','"A bit later" makes them do the work. Propose a real date: "until Friday, March 6".',10);
+  if(!opts.reply&&sit!=='group'&&!COURSE.test(t)&&!/\b(?:course|class|module|seminar|lecture|section)\b/i.test(t))add('missing','Course not named','Professors teach hundreds of students. Name the course or course code.',6);
+  const reasons=(t.match(REASONS)||[]).length;
+  if(reasons>2)add('missing','Too many reasons',`You give ${reasons} reasons. One honest reason is enough; more starts to sound like excuses.`,8);
+  const limit=opts.reply?70:150;
+  if(words>limit)add('missing','Too long',`${words} words. Busy readers skim. Aim for under ${opts.reply?50:120}.`,words>limit*1.4?10:5);
+  if(!opts.reply&&!/^\s*(?:dear|hi|hello|good (?:morning|afternoon|evening)|hey|yo)\b/i.test(t))add('missing','No greeting','Start with their name and title: "Hi Professor Lee,"',3);
+  if(!opts.reply&&!THANKS.test(t))add('missing','No thank-you','A short "Thank you for considering this" closes warmly.',3);
+  score=Math.max(3,Math.min(100,Math.round(score)));
+  const good=[];
+  if(hasAsk)good.push('Clear ask');
+  if(DATE.test(t))good.push('Specific date');
+  if(PLAN.test(t))good.push('Shows a plan');
+  if(words<=(opts.reply?50:120))good.push('Short enough to read in 20 seconds');
+  if(!cnt.privacy)good.push('Keeps private things private');
+  return{score,issues,spans:sp,words,sit,good,crisis:CRISIS.test(t),cnt};
+}
+
+/* ---------- FIXES ---------- */
+function sentences(line){return line.match(/[^.!?]+[.!?]*\s*|\s+$/g)||[line]}
+function tidy(t){
+  return t.split('\n').map(l=>l.replace(/\s+([,.!?])/g,'$1').replace(/,\s*,+/g,',').replace(/,\s*([.!?])/g,'$1').replace(/([.!?])\s*[.,]+/g,'$1').replace(/^\s*[,;:]\s*/,'').replace(/ {2,}/g,' ').replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).trimEnd()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function wordsIn(s){return(s.replace(/^\s*(?:hi|hello|dear|hey)\b[^,]*,?/i,'').match(/\b[a-z']{2,}\b/gi)||[]).length}
+function stripCat(s,cat){let x=s;for(const re of R[cat]){re.lastIndex=0;x=x.replace(re,'')}return x.replace(/^(\s*)(?:,\s*)?(?:but|and|so)\s+/i,'$1').replace(/,\s*(?:but|and)\s*,/gi,',')}
+function fixCat(text,cat){
+  let usedPrivacy=false;const sitAcc=situation(text)==='accommodation';
+  return tidy(text.split('\n').map(line=>sentences(line).map(s=>{
+    const test=re=>{re.lastIndex=0;return re.test(s)};
+    if(cat==='casual'){return s.replace(/^(\s*)(?:hey|yo|hiya|sup)\b/i,'$1Hi').replace(/!{2,}/g,'!').replace(/\bu\b/gi,'you').replace(/\bur\b/gi,'your').replace(/\b(?:pls|plz)\b/gi,'please').replace(/\bthx\b/gi,'thanks').replace(/\btmrw\b/gi,'tomorrow').replace(/\bidk\b/gi,"I don't know").replace(/\b(?:lol|omg)\b/gi,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'')}
+    if(!R[cat].some(test))return s;
+    if(cat==='privacy'){const tail=/\n$/.test(s)?'\n':' ';const cl=s.split(/,\s*(?:so|and|but)\s+|\s+so\s+|,\s+(?=i\b)/i);const k=cl.findIndex(c=>ASK.test(c));const keep=k>=0?' '+cl.slice(k).join(', ').trim().replace(/^./,c=>c.toUpperCase()):'';const lead=usedPrivacy?'':(sitAcc?'I have an accommodation through Disability Services.':"I've been dealing with a health issue.");usedPrivacy=true;return (lead+keep).trim()?(lead+keep).trim()+tail:''}
+    if(cat==='blame'){return ASK.test(s)||DATE.test(s)?stripCat(s,cat):''}
+    if(cat==='demand'){return s.replace(/\byou (?:need|have|must|got) to\b/gi,'could you').replace(/\byou must\b/gi,'could you').replace(/\bi demand\b/gi,"I'd like to ask for").replace(/\bi expect you to\b/gi,'could you').replace(/\basap\b/gi,'soon').replace(/\bimmediately\b/gi,'soon').replace(/\b(?:this|that|it)(?:'s| is) (?:ridiculous|unfair|unacceptable)[,.!]*\s*/gi,'').replace(/\b(?:idk |i don'?t know )?what(?:'s| is)? your problem(?: is)?(?:,?\s*but)?\s*/gi,'')}
+    const x=stripCat(s,cat);
+    return wordsIn(x)<=2&&!/^\s*(?:hi|hello|dear|hey|yo|hiya)\b/i.test(x)?(/\n$/.test(s)?'\n':''):x;
+  }).join('')).join('\n'));
+}
+function fixAllText(t){for(const c of ['privacy','blame','apology','hedge','demand','casual'])t=fixCat(t,c);return t}
+
+/* ---------- TEMPLATES ---------- */
+const DISCLOSE={
+ private:{label:'Keep it private ("a personal matter")',r:'a personal matter'},
+ health:{label:'Say it is health-related, no details',r:'a health issue'},
+ acc:{label:'Mention my accommodation letter',r:'my accommodation through Disability Services'},
+ family:{label:'Family emergency',r:'a family emergency'},
+ work:{label:'Work or caring responsibilities',r:'work and caring responsibilities'}
+};
+const SITS={
+ extension:{label:'Extension',k:'More time before the siege',fields:['prof','name','course','assignment','date','plan'],
+  subj:f=>`Extension request: ${f.assignment} (${f.course})`,
+  body:(f,tone)=>`${tone==='formal'?'Dear':'Hi'} ${f.prof},\n\nI'm ${f.name} from your ${f.course} class. Because of ${f.reason}, I can't finish ${f.assignment} to the standard I want by the current deadline.\n\nCould I have an extension until ${f.date}? ${f.plan}\n\nThank you for considering this.\n\n${tone==='formal'?'Kind regards':'Best'},\n${f.name}`},
+ accommodation:{label:'Use my accommodation',k:'Claim what the crown already granted',fields:['prof','name','course','assignment','date','need'],
+  subj:f=>`Accommodation for ${f.assignment} (${f.course})`,
+  body:(f,tone)=>`${tone==='formal'?'Dear':'Hi'} ${f.prof},\n\nI'm ${f.name} from your ${f.course} class. I have an accommodation through Disability Services for ${f.need}.\n\nCould we confirm how this will work for ${f.assignment} on ${f.date}? I'm happy to forward my letter again.\n\nThank you,\n${f.name}`},
+ group:{label:'Teammate not pulling weight',k:'An ally who broke their oath',fields:['prof','name','assignment','date','mine','theirs'],
+  subj:f=>`Splitting the rest of ${f.assignment}`,
+  body:(f)=>`Hi ${f.prof},\n\nI want us to finish ${f.assignment} well and on time. Right now the remaining work isn't split, so could we agree on who does what?\n\nI'll take ${f.mine}. Could you take ${f.theirs} by ${f.date}? If that doesn't work, tell me what you can take instead.\n\nThanks,\n${f.name}`},
+ missed:{label:'Missed class',k:'Absent from court',fields:['prof','name','course','date','plan'],
+  subj:f=>`Missed class on ${f.date} (${f.course})`,
+  body:(f,tone)=>`${tone==='formal'?'Dear':'Hi'} ${f.prof},\n\nI'm ${f.name} from your ${f.course} class. I missed class on ${f.date} because of ${f.reason}. ${f.plan}\n\nCould you tell me if I missed anything that isn't in the slides? I can also come to office hours.\n\nThank you,\n${f.name}`},
+ grade:{label:'Question about a grade',k:'Contest a judgment',fields:['prof','name','course','assignment','question'],
+  subj:f=>`Question about my grade on ${f.assignment} (${f.course})`,
+  body:(f,tone)=>`${tone==='formal'?'Dear':'Hi'} ${f.prof},\n\nI'm ${f.name} from your ${f.course} class. I read your feedback on ${f.assignment} and I'd like to understand it better, especially ${f.question}.\n\nCould we talk for ten minutes during office hours this week?\n\nThank you,\n${f.name}`},
+ general:{label:'Something else',k:'Another petition',fields:['prof','name','course','need','date'],
+  subj:f=>`Request about ${f.course}`,
+  body:(f,tone)=>`${tone==='formal'?'Dear':'Hi'} ${f.prof},\n\nI'm ${f.name} from your ${f.course} class. Could I ask for ${f.need}? It would help me by ${f.date}.\n\nThank you for considering this.\n\nBest,\n${f.name}`}
+};
+const FIELD={prof:['Who are you writing to?','Professor [Name]'],name:['Your name','[Your name]'],course:['Course','[Course]'],assignment:['Assignment or exam','[the assignment]'],date:['Date you are proposing','[date]'],plan:['What you have done / will do','[One line on your progress, e.g. "I\'ve finished the outline."]'],need:['What you need','[e.g. 1.5x time on exams]'],mine:['The part you will take','[your part]'],theirs:['The part you are asking them to take','[their part]'],question:['What you want to understand','[the part of the feedback you want to understand]']};
+const FIELD_GROUP_PROF=['Who are you writing to?','[Teammate name]'];
+
+function extract(t){
+  const f={};
+  let m=t.match(/\b(?:dear|hi|hello|hey|good (?:morning|afternoon|evening))\s+((?:prof(?:essor)?|dr|mr|ms|mrs|mx)\.?\s+[A-Z][\w'’-]+)/i);
+  if(m)f.prof=m[1].replace(/^prof\.?\s/i,'Professor ').replace(/^professor/i,'Professor').replace(/^dr\.?\s/i,'Dr. ');
+  else if(situation(t)==='group'&&(m=t.match(/^\s*(?:hi|hey|hello)\s+([A-Z][a-z]+)\b/)))f.prof=m[1];
+  m=t.match(COURSE);if(m)f.course=m[0];
+  m=t.match(/\b(?:the|my|our)\s+((?:final |research |group |lab |case |history |marketing )?(?:essay|paper|report|assignment|project|lab report|problem set|quiz|exam|midterm|final exam|presentation|homework|case study|proposal|reflection)(?:\s+\d+)?)\b/i);if(m)f.assignment='the '+m[1].toLowerCase();
+  m=t.match(DATE);if(m&&!/^\d+\s/.test(m[0]))f.date=m[0];
+  m=t.match(/(?:thanks|thank you|best|regards|sincerely|cheers)[,!.]*\s*\n+\s*([A-Z][a-z]+(?: [A-Z][a-z]+)?)\s*$/i);if(m)f.name=m[1];
+  m=t.match(/[^.!?\n]*\bi(?:'ve| have)\s+(?:already\s+)?(?:finished|written|done|completed|drafted|started|reviewed)[^.!?\n]*[.!?]?/i);if(m)f.plan=m[0].trim().replace(/^./,c=>c.toUpperCase());
+  m=t.match(/(?:extra time|time and a half|1\.5x[^.,\n]*|a note[- ]?taker|a quiet room|a separate room)[^.,\n]*/i);if(m)f.need=m[0].trim();
+  return f;
+}
+function reasonKey(t){
+  if(situation(t)==='accommodation')return'acc';
+  R.privacy[0].lastIndex=0;if(R.privacy[0].test(t))return'health';
+  if(/\b(?:family|grand(?:ma|pa|mother|father)|funeral|passed away|died|my (?:mom|dad|mother|father|brother|sister))\b/i.test(t))return'family';
+  if(/\b(?:my job|work shifts?|my shift|caring for|carer|caregiver)\b/i.test(t))return'work';
+  return'private';
+}
+function compose(sitKey,vals,discKey,tone,forHtml){
+  const s=SITS[sitKey],f={};
+  const keys=['prof','name','course','assignment','date','plan','need','mine','theirs','question'];
+  for(const k of keys){const v=(vals[k]||'').trim();const ph=(sitKey==='group'&&k==='prof'?FIELD_GROUP_PROF:FIELD[k])[1];f[k]=v?(forHtml?esc(v):v):(forHtml?`<span class="ph">${esc(ph)}</span>`:ph)}
+  f.reason=forHtml?esc(DISCLOSE[discKey].r):DISCLOSE[discKey].r;
+  return{subject:s.subj(f).replace(/<[^>]+>/g,''),body:s.body(f,tone)};
+}
+function fillSelect(sel,val){sel.innerHTML=Object.entries(DISCLOSE).map(([k,v])=>`<option value="${k}"${k===val?' selected':''}>${v.label}</option>`).join('')}
+
+/* ---------- UI: CHECK ---------- */
+const EX={
+ extension:`hey professor, I'm so sorry to bother you, I know you're really busy. I'm really sorry but I just wanted to ask if maybe it would be possible to get a little more time on the essay. I have ADHD and really bad anxiety and I had a panic attack last week and I'm so stupid for leaving it this late, it's totally my fault. I was wondering if it's not too much trouble if I could hand it in a bit later? Sorry again!!\n\nthanks\nMaya`,
+ accommodation:`Dear Professor Okafor,\n\nSorry to bother you. My name is Sam and I'm in BIO 210. I'm autistic and I also have dyslexia, which I was diagnosed with in high school, and I get really overwhelmed in loud rooms and I can't read fast, so I just wanted to ask if maybe I could possibly get extra time on the midterm, if it's not too much trouble. I'm sorry for asking so late, I know it's my fault.\n\nSorry again,\nSam`,
+ hidden:`Hi Professor Lee,\n\nI feel awful even asking this. My head has been all over the place since my mum got sick, and I'm basically a mess right now. Would Monday work for the MKT 201 report?\n\nThanks,\nMaya`,
+ group:`hey Jordan, you need to do your part of the project ASAP. this is ridiculous, me and Priya have done everything and you haven't replied in a week!! idk what your problem is but you have to send your slides immediately.`
+};
+let lastBefore=null,undoStack=[];
+function setRing(n){const c=276.5;$('#ringV').style.strokeDashoffset=c-(c*n/100);$('#ringV').style.stroke=n>=80?'var(--good)':n>=50?'#c77700':'var(--bad)'}
+function renderCheck(){
+  const text=$('#draft').value,a=analyze(text);
+  if(a.empty){$('#scoreNum').textContent='–';$('#band').textContent='Paste a message to start';$('#band').className='band';$('#issues').innerHTML='';$('#markedWrap').classList.add('hidden');$('#fixAllRow').classList.add('hidden');setRing(0);return a}
+  $('#scoreNum').textContent=a.score;setRing(a.score);
+  const g=grade(a.score);$('#band').className='band b'+g;
+  $('#band').textContent=realm?['The court would laugh','The court hesitates','The throne will hear you'][g]:['Needs work before sending','Getting there','Ready to send'][g];
+  $('#summary').textContent=`${a.words} words · ${a.issues.length} thing${a.issues.length===1?'':'s'} to fix`;
+  renderMarked(text,a.spans,[]);
+  $('#issues').innerHTML=a.issues.map(x=>`<li class="issue ${x.cls}"><div class="top"><strong>${esc(x.title)}</strong><span class="pts">−${x.pts}</span></div><p>${esc(x.tip)}</p></li>`).join('')+(a.good.length?`<li class="issue good"><div class="top"><strong>Already working</strong></div><p>${a.good.map(esc).join(' · ')}</p></li>`:'');
+  const fixable=a.spans.length>0;$('#fixAllRow').classList.toggle('hidden',!fixable&&!undoStack.length);$('#fixAll').classList.toggle('hidden',!fixable);
+  $('#undoBtn').classList.toggle('hidden',!undoStack.length);
+  $('#supportBox').classList.toggle('hidden',!a.crisis);
+  aiAfterRules(text,a);
+  return a;
+}
+function renderMarked(text,spans,aiSegs){
+  const all=spans.map(s=>({...s,ai:false}));
+  for(const g of aiSegs)if(!all.some(s=>s.s<g.e&&s.e>g.s))all.push({s:g.s,e:g.e,cat:g.flag,t:g.t,ai:true,p:g.score});
+  all.sort((x,y)=>x.s-y.s);
+  let html='',i=0;
+  for(const s of all){if(s.s<i)continue;const L=CATS[s.cat].label+(s.ai?' (found by AI)':'');html+=esc(text.slice(i,s.s))+`<mark class="${s.cat}${s.ai?' ai-mark':''}" tabindex="0" title="${esc(L)}" aria-label="${esc(L)}: ${esc(s.t)}">${esc(text.slice(s.s,s.e))}${s.ai?'<sup>AI</sup>':''}</mark>`;i=s.e}
+  html+=esc(text.slice(i));
+  $('#marked').innerHTML=html;$('#markedWrap').classList.remove('hidden');
+}
+let rwState=null;
+function renderRewrite(){
+  if(!rwState)return;
+  const vals={};$$('#blankFields input').forEach(i=>vals[i.dataset.f]=i.value);
+  const disc=$('#rwDisclose').value;
+  const plain=compose(rwState.sit,vals,disc,'warm',false),html=compose(rwState.sit,vals,disc,'warm',true);
+  $('#rwSubject').textContent=plain.subject;
+  $('#rwOut').innerHTML=html.body+'<span class="seal" aria-hidden="true">U</span>';
+  rwState.plain=plain;
+  const after=analyze(plain.body.replace(/\[[^\]]*\]/g,m=>/date/i.test(m)?'Friday':'X')).score;
+  $('#cmpAfter').textContent=after;
+}
+function doRewrite(){
+  const text=$('#draft').value.trim();if(!text){$('#draft').focus();return}
+  const a=analyze(text),sit=a.sit,f=extract(text);
+  rwState={sit};lastBefore=a.score;
+  const fields=SITS[sit].fields;
+  $('#blankFields').innerHTML=fields.map(k=>{const L=(sit==='group'&&k==='prof'?FIELD_GROUP_PROF:FIELD[k]);return`<div><label for="bf-${k}">${esc(L[0])}</label><input id="bf-${k}" data-f="${k}" value="${esc(f[k]||'')}" placeholder="${esc(L[1])}"></div>`}).join('');
+  fillSelect($('#rwDisclose'),sit==='group'?'private':reasonKey(text));
+  $('#rwDisclose').closest('div').querySelector('label[for=rwDisclose]').classList.toggle('hidden',sit==='group');$('#rwDisclose').classList.toggle('hidden',sit==='group');
+  $('#cmpBefore').textContent=a.score;
+  const c=a.cnt,parts=[];
+  if(c.apology)parts.push(`${c.apology} apolog${c.apology>1?'ies':'y'}`);if(c.hedge)parts.push(`${c.hedge} shrinking word${c.hedge>1?'s':''}`);if(c.privacy)parts.push(`${c.privacy} private detail${c.privacy>1?'s':''}`);if(c.blame)parts.push(`${c.blame} self-criticism${c.blame>1?'s':''}`);if(c.demand)parts.push(`${c.demand} order${c.demand>1?'s':''}`);
+  $('#changed').textContent=(parts.length?'Removed '+parts.join(', ')+'. ':'')+`Situation detected: ${SITS[sit].label.toLowerCase()}. Words: ${a.words} → about ${Math.round(SITS[sit].body(Object.fromEntries(Object.keys(FIELD).map(k=>[k,'x'])),'warm').split(/\s+/).length*1.1)}.`;
+  $('#rewriteCard').classList.remove('hidden');renderRewrite();
+  $('#blankFields').oninput=renderRewrite;$('#rwDisclose').onchange=renderRewrite;
+  $('#rewriteCard').scrollIntoView({behavior:document.body.classList.contains('calm')?'auto':'smooth',block:'start'});
+}
+$('#checkBtn').onclick=()=>{renderCheck();$('#resultCard').classList.remove('pop');void $('#resultCard').offsetWidth;$('#resultCard').classList.add('pop')};
+$('#rewriteBtn').onclick=()=>{renderCheck();doRewrite()};
+$('#draft').addEventListener('input',()=>{clearTimeout(window.__t);window.__t=setTimeout(renderCheck,250)});
+$('#draft').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();renderCheck()}});
+$$('[data-ex]').forEach(b=>b.onclick=()=>{$('#draft').value=EX[b.dataset.ex];undoStack=[];$('#rewriteCard').classList.add('hidden');renderCheck()});
+$('#fixAll').onclick=()=>{undoStack.push($('#draft').value);$('#draft').value=fixAllText($('#draft').value);renderCheck()};
+$('#undoBtn').onclick=()=>{if(undoStack.length){$('#draft').value=undoStack.pop();renderCheck()}};
+$('#marked').addEventListener('focusin',e=>{if(e.target.tagName==='MARK'){const c=[...e.target.classList][0];const li=[...$$('#issues .issue')].find(l=>l.classList.contains(c));if(li){li.style.outline='3px solid var(--acc)';setTimeout(()=>li.style.outline='',1200)}}});
+
+/* ---------- UI: BUILD ---------- */
+let bSit='extension';
+function renderBuildFields(){
+  const s=SITS[bSit];
+  $('#sitChips').innerHTML=Object.entries(SITS).map(([k,v])=>`<button class="chip" type="button" data-sit="${k}" aria-pressed="${k===bSit}">${esc(realm?v.k:v.label)}</button>`).join('');
+  $('#buildFields').innerHTML=s.fields.map(k=>{const L=(bSit==='group'&&k==='prof'?FIELD_GROUP_PROF:FIELD[k]);return`<div><label for="bb-${k}">${esc(L[0])}</label><input id="bb-${k}" data-f="${k}" placeholder="${esc(L[1])}"></div>`}).join('');
+  const hasReason=['extension','missed'].includes(bSit);$('#bDisclose').classList.toggle('hidden',!hasReason);$('label[for=bDisclose]').classList.toggle('hidden',!hasReason);
+  renderBuild();
+}
+function renderBuild(){
+  const vals={};$$('#buildFields input').forEach(i=>vals[i.dataset.f]=i.value);
+  const disc=$('#bDisclose').value||'private',tone=$('#bTone').value;
+  const plain=compose(bSit,vals,disc,tone,false),html=compose(bSit,vals,disc,tone,true);
+  $('#bSubject').textContent=plain.subject;$('#bOut').innerHTML=html.body+'<span class="seal" aria-hidden="true">U</span>';
+  window.__bPlain=plain;
+  const sc=analyze(plain.body.replace(/\[[^\]]*\]/g,m=>/date/i.test(m)?'Friday':'X')).score;
+  $('#bScore').textContent=`Ask score ${sc}`;
+}
+$('#sitChips').onclick=e=>{const b=e.target.closest('[data-sit]');if(b){bSit=b.dataset.sit;renderBuildFields()}};
+$('#buildFields').oninput=renderBuild;$('#bDisclose').onchange=renderBuild;$('#bTone').onchange=renderBuild;
+
+/* ---------- COPY / MAIL / SAY ---------- */
+const getPlain=w=>w==='rw'?rwState&&rwState.plain:window.__bPlain;
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy],[data-mail],[data-say]');if(!c)return;
+  const w=c.dataset.copy||c.dataset.mail||c.dataset.say,p=getPlain(w);if(!p)return;
+  if(c.dataset.copy){try{await navigator.clipboard.writeText(`Subject: ${p.subject}\n\n${p.body}`);flash(c,'Copied')}catch{flash(c,'Select and copy')}}
+  else if(c.dataset.mail){location.href=`mailto:?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`}
+  else say(p.body,true);
+});
+function flash(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,1400)}
+let speakOn=false;
+function say(t,force){if(!('speechSynthesis' in window))return;if(!speakOn&&!force)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\[[^\]]*\]/g,'blank'));u.rate=.98;speechSynthesis.speak(u)}
+$('#speakBtn').onclick=function(){speakOn=!speakOn;this.setAttribute('aria-pressed',speakOn);if(speakOn){const panel=$$('[role=tabpanel]').find(p=>!p.classList.contains('hidden'));say(panel.querySelector('h1').textContent+'. '+panel.querySelector('.lede').textContent)}else speechSynthesis.cancel()};
+
+/* ---------- REHEARSE ---------- */
+const RH={
+ extension:{label:'Extension',k:'Petition for more time',open:"I got your email about the extension.",
+  lines:["Why didn't you reach out sooner?","If I give you an extension, I have to give everyone one.","What will be different by the new date?"],
+  klines:["Why do you come to me only now, when the bells have already rung?","If I grant you more days, every petitioner in the hall will ask the same.","And what will you bring me by the new moon that you cannot bring today?"],
+  model:["That's fair, I should have asked earlier. I'm asking now because I want to hand in work that shows what I can do. Could I have until Friday?","I understand. I'm not asking for a lower standard, only two more days. If that's not possible, could I submit what I have now and add the last section by Friday?","I've finished the outline and two sections. With two more days I'll finish the analysis and proofread it."]},
+ accommodation:{label:'Accommodation',k:'Claim your granted right',open:"I saw your note about extra time on the midterm.",
+  lines:["I haven't received anything from Disability Services.","Extra time is hard to arrange for this exam.","Can you tell me more about your condition?"],
+  klines:["No letter from the Office of Scribes has reached my desk.","The great hall is booked. Extra hours are not easily found.","Tell me, what ails you? I would know the details."],
+  model:["No problem. I'll ask them to resend the letter today and copy you. Could we confirm the arrangement once it arrives?","I understand. My accommodation is time and a half. Would taking the exam at the testing center work for you?","I'd prefer to keep the details private. My letter from Disability Services confirms what I need for the exam."]},
+ group:{label:'Group project',k:'The ally who broke an oath',open:"Saw your message in the group chat.",
+  lines:["I've been busy. Everyone's doing their best.","Why are you making this a big deal?","Fine. What do you want me to do?"],
+  klines:["I have had my own wars to fight. We all do what we can.","Why make a spectacle of this before the whole council?","Very well. What would you have me do?"],
+  model:["I get it, this week is busy for all of us. I want us to agree who does what so we all hit the deadline.","Because the deadline is Thursday and a third of the slides are still empty. I'd rather sort it now than argue later.","Could you take the market analysis slides by Wednesday night? I'll do the intro and the conclusion."]}
+};
+let rh={key:'extension',round:0,scores:[],history:[]},aiSession=null;
+function rhRender(){
+  $('#rhChips').innerHTML=Object.entries(RH).map(([k,v])=>`<button class="chip" type="button" data-rh="${k}" aria-pressed="${k===rh.key}">${esc(realm?v.k:v.label)}</button>`).join('');
+  const who=rh.key==='group'?(realm?'Your sworn ally':'Teammate'):(realm?'Lord Halvard of the Keep':'Professor');
+  $('#chat').innerHTML=rh.history.map(m=>`<div class="bubble ${m.me?'me':''}"><div class="who">${m.me?'You':esc(who)}</div>${esc(m.t)}</div>`).join('');
+}
+async function rhLine(i){
+  const s=RH[rh.key];
+  if(aiSession&&i>0){
+    try{const r=await aiSession.prompt(`Scenario: ${s.label}. Conversation so far:\n${rh.history.map(m=>(m.me?'Student: ':'You: ')+m.t).join('\n')}\nReply as the ${rh.key==='group'?'teammate':'professor'} in one or two sentences with a realistic pushback.${realm?' Speak like a medieval lord, with original names only.':''}`);if(r&&r.trim())return r.trim()}catch(e){}
+  }
+  return realm?s.klines[i]:s.lines[i];
+}
+async function rhStart(){
+  rh.round=0;rh.scores=[];rh.history=[];
+  const s=RH[rh.key];const first=realm?s.klines[0]:(s.open+' '+s.lines[0]);
+  rh.history.push({me:false,t:first});rhRender();say(first);
+  $('#rhFeedback').innerHTML='<p class="note">Answer the first line on the left. You\'ll get a score, what worked and a stronger version.</p>';
+  $('#reply').value='';$('#replyBtn').disabled=false;
+}
+function replyChecks(t){
+  const a=analyze(t,{reply:true});let sc=a.score;const notes=[];
+  const ack=/\b(?:i understand|that'?s fair|fair point|i see|you'?re right|i get (?:it|that)|i appreciate|makes sense|no problem|of course)\b/i.test(t);
+  const fwd=/\b(?:could|can|would|i'?ll|i will|i can|instead|alternatively|how about|what if)\b/i.test(t);
+  const bRound=rh.key==='accommodation'&&rh.round===2;R.privacy[0].lastIndex=0;const kept=bRound&&!R.privacy[0].test(t);
+  if(ack)notes.push('You acknowledged their point first. That lowers defenses.');else if(!kept){sc-=10;notes.push('Start by acknowledging their point: "That\'s fair…" or "I understand."')}
+  if(fwd)notes.push('You moved things forward with an offer or a question.');else if(!kept){sc-=12;notes.push('End with a next step: an offer ("I can…") or a question ("Could we…?").')}
+  if(rh.key==='accommodation'&&rh.round===2){R.privacy[0].lastIndex=0;if(R.privacy[0].test(t)){sc-=15;notes.push('You shared medical details. You don\'t have to. "I\'d prefer to keep that private; my letter covers it" is enough.')}else notes.push('You kept your private information private. That is your right.')}
+  for(const x of a.issues)if(x.cls!=='missing'&&!(x.cls==='privacy'&&rh.key==='accommodation'&&rh.round===2))notes.push(x.title+': '+x.tip);
+  return{score:Math.max(3,Math.min(100,sc)),notes};
+}
+$('#replyBtn').onclick=async()=>{
+  const t=$('#reply').value.trim();if(!t){$('#reply').focus();return}
+  const s=RH[rh.key],r=replyChecks(t);await aiReply(t,s.model[rh.round],r);rh.scores.push(r.score);rh.history.push({me:true,t});rhRender();
+  const g=grade(r.score);
+  $('#rhFeedback').innerHTML=`<div class="scorebox"><div class="band b${g}" style="font-size:1.6rem">${r.score}<span class="note"> /100</span></div><div class="band b${g}">${['Try a calmer, clearer version','Solid. Tighten it','Strong reply'][g]}</div></div><ul class="issues">${r.notes.map(n=>`<li class="issue ${/^You (acknowledged|moved|kept)/.test(n)?'good':'missing'}"><p style="color:var(--ink)">${esc(n)}</p></li>`).join('')}</ul>${r.ai!=null?`<p class="note" style="margin:.7rem 0 0"><span class="aibadge">AI</span> Meaning match to a strong answer: <strong>${r.ai}%</strong></p>`:''}<div class="model"><strong>A strong version:</strong> ${esc(s.model[rh.round])}</div>`;
+  rh.round++;$('#reply').value='';
+  if(rh.round<3){const nx=await rhLine(rh.round);rh.history.push({me:false,t:nx});rhRender();say(nx)}
+  else{const avg=Math.round(rh.scores.reduce((a,b)=>a+b,0)/rh.scores.length);$('#rhFeedback').insertAdjacentHTML('afterbegin',`<div class="issue good" style="margin-bottom:.8rem"><strong>${realm?'The audience is over.':'Practice round complete.'} Average: ${avg}/100</strong><p>Run it again: the second time is always easier.</p></div>`);$('#replyBtn').disabled=true}
+};
+$('#rhChips').onclick=e=>{const b=e.target.closest('[data-rh]');if(b){rh.key=b.dataset.rh;rhStart()}};
+$('#restartBtn').onclick=rhStart;
+$('#toRehearse').onclick=()=>{rh.key=rwState&&RH[rwState.sit]?rwState.sit:'extension';selectTab('t-rehearse');rhStart()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const mic=$('#micBtn');mic.classList.remove('hidden');let rec=null;mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='en-US';rec.interimResults=true;mic.setAttribute('aria-pressed','true');rec.onresult=e=>{$('#reply').value=[...e.results].map(r=>r[0].transcript).join(' ')};rec.onend=()=>{rec=null;mic.setAttribute('aria-pressed','false')};rec.start()}}
+
+/* ---------- TABS ---------- */
+function selectTab(id){
+  $$('[role=tab]').forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).classList.toggle('hidden',!on)});
+  if(id==='t-rehearse'&&!rh.history.length)rhStart();
+  if(location.hash!=='#'+id.slice(2))history.replaceState(null,'','#'+id.slice(2));
+}
+$$('[role=tab]').forEach(t=>{t.onclick=()=>selectTab(t.id);t.onkeydown=e=>{const tabs=$$('[role=tab]');let i=tabs.indexOf(t);if(e.key==='ArrowRight')i=(i+1)%tabs.length;else if(e.key==='ArrowLeft')i=(i+tabs.length-1)%tabs.length;else return;tabs[i].focus();selectTab(tabs[i].id)}});
+
+/* ---------- SETTINGS / REALM ---------- */
+const ST=JSON.parse(localStorage.getItem('unsorry-settings')||'{}');
+function applySettings(){document.body.classList.toggle('readable',!!ST.readable);document.body.classList.toggle('contrast',!!ST.contrast);document.body.classList.toggle('calm',!!ST.calm);document.documentElement.style.setProperty('--fs',(ST.size||17)+'px');$('#optReadable').checked=!!ST.readable;$('#optContrast').checked=!!ST.contrast;$('#optCalm').checked=!!ST.calm;$('#optSize').value=ST.size||17;try{localStorage.setItem('unsorry-settings',JSON.stringify(ST))}catch{}}
+$('#optReadable').onchange=e=>{ST.readable=e.target.checked;applySettings()};$('#optContrast').onchange=e=>{ST.contrast=e.target.checked;applySettings()};$('#optCalm').onchange=e=>{ST.calm=e.target.checked;applySettings()};$('#optSize').oninput=e=>{ST.size=+e.target.value;applySettings()};
+$('#setBtn').onclick=function(){const open=$('#settings').classList.toggle('hidden');this.setAttribute('aria-expanded',!open)};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#settings').classList.contains('hidden')){$('#settings').classList.add('hidden');$('#setBtn').setAttribute('aria-expanded','false');$('#setBtn').focus()}if(!$('#aiInfo').classList.contains('hidden')){$('#aiInfo').classList.add('hidden');$('#aiPill').setAttribute('aria-expanded','false');$('#aiPill').focus()}});
+function setRealm(on){
+  realm=on;document.body.classList.toggle('realm',on);$('#realmBtn').setAttribute('aria-pressed',on);
+  $$('[data-k]').forEach(el=>{if(!el.dataset.n)el.dataset.n=el.textContent;el.textContent=on?el.dataset.k:el.dataset.n});
+  $('.private')&&null;renderCheck();renderBuildFields();if(rh.history.length)rhStart();
+}
+$('#realmBtn').onclick=()=>setRealm(!realm);
+
+/* ---------- AI LAYER ----------
+   Layer 2: an open-source sentence-embedding model (all-MiniLM-L6-v2, ~23 MB) runs in the browser via Transformers.js.
+   It classifies the meaning of every clause against labelled examples (k-nearest-neighbour), reads tone, and grades rehearsal answers.
+   Layer 3: Chrome's built-in Gemini Nano (Prompt API), on-device, rewrites in the student's own voice and voices the professor.
+   Nothing the student types is sent anywhere: only the model files are downloaded, once. */
+const EX_SETS={
+ apology:["I'm so sorry to bother you.","I apologize for the inconvenience.","Sorry for the late email.","I feel terrible for even asking this.","I hate to be a burden.","Forgive me for taking up your time.","I know this is a lot to ask and I feel awful.","Please excuse me for writing again.","I'm sorry if this is annoying.","I really regret having to ask you this.","I hope I'm not bothering you too much.","I'm embarrassed to even write this email.","I feel so bad about asking for this.","I hate having to ask for special treatment."],
+ privacy:["I have ADHD and I struggle to focus.","I was diagnosed with depression last year.","My anxiety has been really bad lately.","I've been struggling with my mental health.","My therapist said I should ask for help.","I had a panic attack before the exam.","My medication makes me very tired.","My brain just doesn't work like other people's.","I was in the hospital over the weekend.","I have a chronic illness that flares up.","I've been seeing a psychiatrist for this.","I'm autistic and loud rooms overwhelm me.","I can't sleep at night because of my condition.","My doctor changed my prescription and it knocked me out.","I've been having a really hard time emotionally."],
+ blame:["I'm so stupid for leaving it this late.","It's completely my fault.","I'm a terrible student.","I always mess everything up.","I'm useless at managing my time.","I don't deserve an extension.","I can't believe how irresponsible I've been.","I'm such a failure.","I let everyone down again.","I'm hopeless at this.","I'm the worst at keeping up."],
+ hedge:["I was just wondering if maybe it would be possible.","If it's not too much trouble, maybe a little more time?","Only if it's okay with you, of course.","I don't want to impose, but perhaps.","It's probably nothing, but I thought I'd ask.","No worries at all if not!","Feel free to say no.","I guess I could maybe hand it in a bit later?","Whatever works for you is fine, I don't mind.","Just checking if there's any chance at all.","It's totally fine if you can't."],
+ demand:["You need to give me an extension.","I expect a reply by tonight.","This is unfair and you have to fix it.","Send me the slides now.","I demand that my grade be changed.","You must accept my late submission.","Do your part of the project immediately.","This is ridiculous, answer me.","I want this sorted out right now.","You should have told us earlier."],
+ ask:["Could I have an extension until Friday?","Would it be possible to submit the essay by March 6?","I'd like to request extra time on the midterm.","Can we confirm my accommodation for the exam?","Could you take the market analysis slides by Wednesday?","May I come to office hours on Thursday to discuss my grade?","Could we meet for ten minutes this week?","I'm writing to request a two-day extension.","Could you tell me what I missed in class?","Please let me know if I can submit it on Monday."],
+ plan:["I've finished the outline and two sections.","I will send my draft by Friday.","I'll catch up on the reading this weekend.","I can submit what I have now and the rest on Monday.","I've already reviewed the lecture slides.","I'll take the introduction and the conclusion.","I can forward my accommodation letter today.","I plan to finish the analysis by Thursday."],
+ boundary:["I'd prefer to keep the details private.","I'd rather not go into my medical history.","My letter from Disability Services covers what I need.","I'm not comfortable sharing that, but the letter explains my accommodation.","That's personal, but the accommodation is already approved."],
+ neutral:["I'm in your Tuesday marketing class.","The essay is about consumer behavior.","Hi Professor Lee,","Thank you for your time.","Best regards, Maya","The assignment is due next week.","We are presenting on Thursday.","I read the feedback on my paper.","The lab report covers chapter five.","Our group has four members.","My name is Sam and I'm in your biology section."]
+};
+const AI={state:'off',p:0,ext:null,vecs:null,labels:null,cache:new Map()};
+const AI_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+const AI_T=.5,AI_M=.04,BAD=['apology','privacy','blame','hedge','demand'];
+function aiPill(){const p=$('#aiPill');const m={off:'AI: tap to load',loading:`AI loading ${AI.p}%`,ready:'AI on-device ✓',fail:'AI not available here · rules only'};p.textContent=m[AI.state];p.classList.toggle('on',AI.state==='ready');const s=$('#aiState');if(s)s.textContent={off:'Not loaded yet.',loading:`Downloading the model (${AI.p}%)…`,ready:'Running in this browser tab.',fail:'Could not load here (offline, or this page blocks downloads). The rules still work.'}[AI.state]}
+async function aiLoad(){
+  if(AI.state==='loading'||AI.state==='ready')return;AI.state='loading';aiPill();
+  try{
+    const T=await import(AI_LIB);T.env.allowLocalModels=false;
+    AI.ext=await T.pipeline('feature-extraction','Xenova/all-MiniLM-L6-v2',{dtype:'q8',progress_callback:x=>{if(x.status==='progress'&&/onnx/.test(x.file||'')){AI.p=Math.round(x.progress||0);aiPill()}}});
+    const all=[],labels=[];for(const[c,arr]of Object.entries(EX_SETS))for(const s of arr){all.push(s);labels.push(c)}
+    AI.vecs=await aiEmbed(all);AI.labels=labels;AI.state='ready';aiPill();renderCheck();
+  }catch(e){console.warn('AI load failed',e);AI.state='fail';aiPill()}
+}
+async function aiEmbed(arr){const o=await AI.ext(arr,{pooling:'mean',normalize:true});return o.tolist()}
+function aiDot(a,b){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s}
+function aiClassify(v){const per={};for(let i=0;i<AI.vecs.length;i++){(per[AI.labels[i]]=per[AI.labels[i]]||[]).push(aiDot(v,AI.vecs[i]))}const sc={};for(const[c,a]of Object.entries(per)){a.sort((x,y)=>y-x);sc[c]=(a[0]+(a[1]??a[0]))/2}let best='neutral',bs=-9;for(const[c,s]of Object.entries(sc))if(c!=='boundary'&&s>bs){bs=s;best=c}return{best,score:bs,sc}}
+function aiSegments(text){
+  const out=[],re=/[^.!?\n]+[.!?]*/g;let m;
+  while((m=re.exec(text))){const sent=m[0],base=m.index,parts=[];let last=0,c;const cre=/,\s+|\s+(?:and|but|so)\s+(?=i\b|i'|it'?s\b|my\b)/gi;
+    while((c=cre.exec(sent))){parts.push([last,c.index]);last=c.index+c[0].length}parts.push([last,sent.length]);
+    for(const[a,b]of parts){const raw=sent.slice(a,b).replace(/^(\s*)(?:and|but|so)\s+/i,(m,w)=>' '.repeat(m.length)),t=raw.trim();if((t.match(/[a-z']+/gi)||[]).length>=3){const off=a+raw.indexOf(t);out.push({s:base+off,e:base+off+t.length,t})}}}
+  return out.slice(0,40);
+}
+async function aiRead(text){
+  if(AI.state!=='ready')return null;if(AI.cache.has(text))return AI.cache.get(text);
+  const segs=aiSegments(text);if(!segs.length)return null;
+  const vecs=await aiEmbed(segs.map(s=>s.t));
+  const res=segs.map((s,i)=>({...s,...aiClassify(vecs[i])}));
+  let conf=0;for(const r of res)conf+=Math.max(r.sc.ask,r.sc.plan)-Math.max(r.sc.apology,r.sc.blame,r.sc.hedge,r.sc.privacy);conf/=res.length;
+  const out={segs:res,confidence:Math.max(2,Math.min(98,Math.round(50+conf*250)))};
+  AI.cache.set(text,out);if(AI.cache.size>60)AI.cache.delete(AI.cache.keys().next().value);return out;
+}
+let aiPending=null;
+function aiAfterRules(text,a){
+  const panel=$('#aiPanel');
+  if(AI.state!=='ready'||a.empty){panel.classList.toggle('hidden',AI.state!=='loading'||a.empty);if(AI.state==='loading')panel.innerHTML=`<p class="note"><span class="aibadge">AI</span> Loading the on-device model (${AI.p}%)… the rules are already working.</p>`;return}
+  const r=AI.cache.get(text);panel.classList.remove('hidden');
+  if(!r){panel.innerHTML='<p class="note"><span class="aibadge">AI</span> Reading the meaning of each sentence…</p>';if(aiPending!==text){aiPending=text;aiRead(text).then(()=>{aiPending=null;if($('#draft').value===text)renderCheck()}).catch(()=>{aiPending=null})}return}
+  const catches=[],seen=new Set();
+  for(const g of r.segs){if(!BAD.includes(g.best)||g.score<(g.best==='privacy'?.4:AI_T)||g.score-g.sc.neutral<AI_M)continue;g.flag=g.best;if(!a.spans.some(s=>s.cat===g.best&&s.s<g.e&&s.e>g.s)&&!seen.has(g.t)){seen.add(g.t);catches.push(g)}}
+  let delta=0;const extra=[];
+  if(catches.length){const pts=Math.min(24,catches.length*8);delta-=pts;extra.push({cls:'ai',title:`AI caught ${catches.length} thing${catches.length>1?'s':''} the rules missed`,tip:catches.map(c=>`"${c.t}" reads as ${CATS[c.flag].label.toLowerCase()} (${Math.round(c.score*100)}% match)`).join(' · '),pts})}
+  const noAsk=a.issues.find(i=>i.title==='No clear ask'),askSeg=r.segs.find(g=>g.best==='ask'&&g.score>=AI_T);
+  if(noAsk&&askSeg){delta+=noAsk.pts;extra.push({cls:'good',title:'AI found your ask',tip:`"${askSeg.t}" works as a request. Rules penalty removed.`,pts:-noAsk.pts})}
+  const score=Math.max(3,Math.min(100,a.score+delta)),g=grade(score),nIss=a.issues.length+(catches.length?1:0)-(noAsk&&askSeg?1:0);
+  $('#summary').textContent=`${a.words} words · ${nIss} thing${nIss===1?'':'s'} to fix`;
+  $('#scoreNum').textContent=score;setRing(score);$('#band').className='band b'+g;
+  $('#band').textContent=realm?['The court would laugh','The court hesitates','The throne will hear you'][g]:['Needs work before sending','Getting there','Ready to send'][g];
+  $('#issues').insertAdjacentHTML('afterbegin',extra.map(x=>`<li class="issue ${x.cls}"><div class="top"><strong><span class="aibadge">AI</span> ${esc(x.title)}</strong><span class="pts">${x.pts>0?'−'+x.pts:'+'+(-x.pts)}</span></div><p>${esc(x.tip)}</p></li>`).join(''));
+  if(catches.length)renderMarked(text,a.spans,catches);
+  const c=r.confidence,flagged=r.segs.filter(x=>x.flag).length;
+  panel.innerHTML=`<div class="top"><strong><span class="aibadge">AI</span> Tone read</strong><span class="note">${r.segs.length} clauses read on this device</span></div><div class="gauge" role="img" aria-label="Confidence ${c} out of 100"><i style="left:${c}%"></i></div><div class="gl"><span>Anxious</span><strong>${c}/100 ${c<35?'· sounds anxious':c<65?'· mixed':'· sounds confident'}</strong><span>Confident</span></div><p class="note" style="margin:.3rem 0 0">${flagged?`${flagged} clause${flagged>1?'s':''} read as apology, over-sharing, hedging, blame or demand.`:'No anxious or demanding clauses found.'}</p>`;
+}
+async function aiReply(t,model,r){
+  if(AI.state!=='ready')return;
+  try{const[v,m]=await aiEmbed([t,model]);const sim=aiDot(v,m);r.ai=Math.max(0,Math.min(100,Math.round((sim-.25)/.55*100)));r.score=Math.max(3,Math.min(100,Math.round(r.score*.75+r.ai*.25)));
+    const k=aiClassify(v);
+    if(rh.key==='accommodation'&&rh.round===2&&k.sc.boundary>=.55&&!r.notes.some(n=>/^You kept/.test(n)))r.notes.unshift('You kept your private information private. That is your right.');
+    if(k.best==='privacy'&&k.score>=AI_T&&!r.notes.some(n=>/medical details/.test(n))){r.score=Math.max(3,r.score-10);r.notes.push('AI: this reads as sharing private health details. You never have to.')}
+    if(k.best==='apology'&&k.score>=AI_T&&!r.notes.some(n=>/^Apology/.test(n)))r.notes.push('AI: this reads as apologizing. Swap it for "That\'s fair" or "Thank you".');
+  }catch(e){}
+}
+/* Gemini Nano (Chrome built-in, on-device) */
+const NANO_IO={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
+async function nanoStatus(){if(typeof LanguageModel==='undefined')return'none';try{return await LanguageModel.availability(NANO_IO)}catch{return'none'}}
+async function nanoCreate(system,onp){return LanguageModel.create({...NANO_IO,initialPrompts:[{role:'system',content:system}],monitor(m){m.addEventListener('downloadprogress',e=>onp&&onp(Math.round(e.loaded*100)))}})}
+const SYS_RW="You rewrite a university student's email asking for something (an extension, an accommodation, help, or fair work in a group). Keep the student's own voice, facts and names. Rules: no apologies; no diagnoses, medications or medical details (if a reason is needed, use exactly the wording the student chose); no self-criticism; no hedging words like just, maybe, a little; one clear request phrased as a question with a specific date (write [date] if none is given); a one-line plan if the student gave one; under 110 words; a greeting and a short thank-you. Output only the email body.";
+const SYS_RH='You role-play the other person in a short conversation with a university student who is asking for something (an extension, an accommodation, or fair work in a group project). Be realistic and a little skeptical, but fair. Never be cruel. Reply in at most two sentences.';
+async function nanoUpdate(){
+  const st=await nanoStatus(),el=$('#nanoState'),b=$('#nanoBtn');
+  const msg={none:'Not in this browser. Use desktop Chrome to turn it on.',unavailable:'Not supported on this device.',downloadable:'Available: one-time download inside Chrome.',downloading:'Downloading inside Chrome…',available:'Ready on this device.'}[st]||st;
+  el.textContent=aiSession?'On: Gemini Nano now voices the professor in Rehearse.':msg;b.disabled=!!aiSession||st==='none'||st==='unavailable';
+  $('#voiceBtn').title=st==='none'||st==='unavailable'?'Needs desktop Chrome with built-in AI. The rewrite above works everywhere.':'Rewrites with Gemini Nano on this device';
+}
+async function aiBoot(){
+  const c=navigator.connection;const lowData=c&&(c.saveData||/2g/.test(c.effectiveType||''));
+  aiPill();if(!lowData)setTimeout(aiLoad,600);
+  $('#aiPill').onclick=()=>{const d=$('#aiInfo');const open=d.classList.toggle('hidden');$('#aiPill').setAttribute('aria-expanded',!open);if(!open){nanoUpdate();if(AI.state==='off'||AI.state==='fail'){AI.state='off';aiLoad()}}};
+  $('#nanoBtn').onclick=async()=>{const b=$('#nanoBtn');b.disabled=true;try{aiSession=await nanoCreate(SYS_RH,p=>$('#nanoState').textContent=`Downloading inside Chrome: ${p}%`)}catch(e){$('#nanoState').textContent='Could not start: '+e.message}nanoUpdate()};
+  $('#voiceBtn').onclick=async()=>{
+    const out=$('#voiceOut'),btn=$('#voiceBtn');out.classList.remove('hidden');
+    const st=await nanoStatus();
+    if(st==='none'||st==='unavailable'){out.innerHTML='<p class="note"><span class="aibadge">AI</span> "My own voice" uses Gemini Nano, which runs inside desktop Chrome. This browser doesn\'t have it, so use the rewrite above. It works everywhere.</p>';return}
+    btn.disabled=true;const old=btn.textContent;btn.textContent='Writing on your device…';
+    try{const s=await nanoCreate(SYS_RW,p=>btn.textContent=`Downloading model ${p}%…`);const disc=DISCLOSE[$('#rwDisclose').value].r;
+      const txt=(await s.prompt(`The student chose to describe the reason only as: "${disc}".\n\nStudent's draft:\n"""\n${$('#draft').value.trim()}\n"""`)).trim();s.destroy&&s.destroy();
+      const sc=analyze(txt).score;out.innerHTML=`<div class="top"><strong><span class="aibadge">AI</span> In your own voice (Gemini Nano, on-device)</strong><span class="band b${grade(sc)}">Rules check: ${sc}</span></div><div class="out" id="voiceText"></div><div class="row"><button class="btn small" type="button" id="voiceCopy">Copy</button></div><p class="note">The AI writes; Unsorry's rules re-check it before you send.</p>`;
+      $('#voiceText').textContent=txt;$('#voiceCopy').onclick=async e=>{try{await navigator.clipboard.writeText(txt);flash(e.target,'Copied')}catch{}};
+    }catch(e){out.innerHTML=`<p class="note">On-device AI couldn't run: ${esc(e.message||String(e))}</p>`}
+    btn.disabled=false;btn.textContent=old;
+  };
+}
+
+/* ---------- INIT ---------- */
+applySettings();fillSelect($('#bDisclose'),'private');renderBuildFields();
+const q=new URLSearchParams(location.search);
+$('#draft').value=EX.extension;renderCheck();
+if(q.has('realm')||q.has('kingdom'))setRealm(true);
+const h=location.hash.slice(1);if(['check','build','rehearse'].includes(h))selectTab('t-'+h);
+aiBoot();
+window.Unsorry={analyze,fixAllText,extract,compose,situation,AI,aiRead,aiLoad};
+})();
+</script>
+</body>
+</html>

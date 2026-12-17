@@ -1,0 +1,48 @@
+UNSORRY: DEMO VIDEO TRANSCRIPT
+
+This email has four apologies, three medical details nobody asked for, and not a single date. A student spent two hours writing it. It still won't work.
+
+About one in five college students has a disability. Most students who got support in high school never tell their college. The students who need help the most are the least likely to ask for it, and when they finally do, they over-apologize and over-share.
+
+Meet Unsorry: a private coach that helps students ask for what they need.
+
+Paste the message. Unsorry reads it the way a professor would. The apology spiral. The over-sharing. The shrinking words. The self-criticism. Ask score: five out of a hundred.
+
+Rules catch the obvious. But an AI model, running right inside the browser, reads the meaning of every sentence. I feel awful even asking, has no sorry in it, yet the AI knows it's an apology. It also reads the tone: anxious, or confident.
+
+One click rewrites it. Forty-three words instead of eighty-seven. A clear ask, a real date, and the diagnosis stays private. The student decides how much to share.
+
+Most students freeze on the reply, not the first email. In Rehearse, the professor pushes back. Can you tell me more about your condition? Unsorry scores the answer, compares its meaning to a strong reply, and coaches a polite boundary.
+
+No draft at all? Answer five questions. And it is built for the students who need it most: readable fonts, high contrast, bigger text, read aloud, voice input, and full keyboard control.
+
+Under the hood, there are three layers. Transparent rules you can read. An open-source language model that runs in your browser. And in Chrome, Gemini Nano, on the device, to rewrite in your own voice. The AI writes, and the rules verify. No account. No server. Nothing you type ever leaves your laptop.
+
+Unsorry is free for students. Campuses license it for their disability and student success offices. And because the AI runs on the student's own device, it costs almost nothing to serve.
+
+Unsorry. Ask once, clearly, without apologizing for existing.
+
+
+----- KINGDOM CUT (Arioron Think 2026) -----
+
+This email has four apologies, three medical details nobody asked for, and not a single date. A student spent two hours writing it. It still won't work.
+
+Every student has to petition someone with power over them. A professor. A teammate. A boss. So we built a kingdom.
+
+Meet Unsorry: a private coach that helps students ask for what they need.
+
+Paste the message. Unsorry reads it the way a professor would. The apology spiral. The over-sharing. The shrinking words. The self-criticism. Ask score: five out of a hundred.
+
+Switch on Kingdom mode, and your email becomes a petition to Lord Halvard of the Keep. Kneel too much, give away your secrets, or forget to ask, and the court notices.
+
+Then comes the audience at court. The lord pushes back, and you practise holding your ground with grace. Under the crown, it's a real tool, for real students.
+
+Rules catch the obvious. But an AI model, running right inside the browser, reads the meaning of every sentence. I feel awful even asking, has no sorry in it, yet the AI knows it's an apology. It also reads the tone: anxious, or confident.
+
+One click rewrites it. Forty-three words instead of eighty-seven. A clear ask, a real date, and the diagnosis stays private. The student decides how much to share.
+
+Most students freeze on the reply, not the first email. In Rehearse, the professor pushes back. Can you tell me more about your condition? Unsorry scores the answer, compares its meaning to a strong reply, and coaches a polite boundary.
+
+Under the hood, there are three layers. Transparent rules you can read. An open-source language model that runs in your browser. And in Chrome, Gemini Nano, on the device, to rewrite in your own voice. The AI writes, and the rules verify. No account. No server. Nothing you type ever leaves your laptop.
+
+Unsorry. Ask once, clearly, without apologizing for existing.
